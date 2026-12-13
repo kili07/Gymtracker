@@ -23,9 +23,6 @@ const Core = (() => {
     Zusatzgewicht. `time`: gehaltene Dauer in Sekunden. */
 const TYPES = ['weight', 'bodyweight', 'time'];
 
-/* Übungen, die bisher in den Notizen standen. Feste, sprechende ids:
-   sie stehen in jeder Einheit und sollen auch in einem alten Backup
-   noch dieselbe Übung treffen. */
 /* Scheiben-Anzeige je Übung: '' keine (Maschine, Kabel, Kurzhantel),
    'bar' Langhantel mit 20-kg-Stange (eingetragen ist das Gesamtgewicht),
    'load' Scheiben direkt (eingetragen ist das Gewicht auf der einen Seite,
@@ -52,17 +49,65 @@ function platesFor(weight, mode) {
   return { plates: out, rest: side };
 }
 
+/* Startliste für eine neue Installation: die üblichen Übungen eines
+   Studios, damit man ab dem ersten Training nur antippt statt tippt.
+   Gilt nur, wenn noch keine Daten da sind; vorhandene Daten und Backups
+   bringen ihre eigene Liste mit und bleiben, wie sie sind.
+   Die ersten zehn ids stammen aus der ersten Startliste und bleiben, damit
+   Testdaten und alte Backups dieselbe Übung treffen. `plates` steht nur
+   dort, wo der Name allein keine Vorgabe ergibt (platesDefault).
+   Die Gruppe muss zu groupGuess(name) passen, das prüft core-test.js. */
 const SEED = [
-  { id: 'bizeps',     name: 'Bizeps',                     group: 'Arme',       type: 'weight' },
-  { id: 'bank-frei',  name: 'Bankdrücken frei',           group: 'Brust',      type: 'weight' },
-  { id: 'bank-gef',   name: 'Bankdrücken geführt',        group: 'Brust',      type: 'weight' },
-  { id: 'cross-fly',  name: 'Cross Butterfly (Kabelturm)', group: 'Brust',     type: 'weight' },
-  { id: 'butterfly',  name: 'Butterfly',                  group: 'Brust',      type: 'weight' },
-  { id: 'schulter',   name: 'Schulter',                   group: 'Schultern',  type: 'weight' },
-  { id: 'bauch',      name: 'Bauch',                      group: 'Rumpf',      type: 'weight' },
-  { id: 'klimmzuege', name: 'Klimmzüge',                  group: 'Rücken',     type: 'bodyweight' },
-  { id: 'iso-row',    name: 'ISO Lateral Row',            group: 'Rücken',     type: 'weight' },
-  { id: 'deadhang',   name: 'Deadhang',                   group: 'Griffkraft', type: 'time' },
+  // Brust
+  { id: 'bank-frei',     name: 'Bankdrücken (Langhantel)',        group: 'Brust',      type: 'weight', plates: 'bar' },
+  { id: 'schraegbank-kh', name: 'Schrägbankdrücken (Kurzhantel)', group: 'Brust',      type: 'weight' },
+  { id: 'bank-gef',      name: 'Bankdrücken (Multipresse)',       group: 'Brust',      type: 'weight' },
+  { id: 'brustpresse',   name: 'Brustpresse (Maschine)',          group: 'Brust',      type: 'weight' },
+  { id: 'butterfly',     name: 'Butterfly (Maschine)',            group: 'Brust',      type: 'weight' },
+  { id: 'cross-fly',     name: 'Cable Crossover (Kabelzug)',      group: 'Brust',      type: 'weight' },
+  { id: 'dips',          name: 'Dips',                            group: 'Brust',      type: 'bodyweight' },
+  { id: 'liegestuetze',  name: 'Liegestütze',                     group: 'Brust',      type: 'bodyweight' },
+  // Rücken
+  { id: 'klimmzuege',    name: 'Klimmzüge',                       group: 'Rücken',     type: 'bodyweight' },
+  { id: 'latzug',        name: 'Latzug',                          group: 'Rücken',     type: 'weight' },
+  { id: 'rudern-kabel',  name: 'Rudern am Kabelzug',              group: 'Rücken',     type: 'weight' },
+  { id: 'iso-row',       name: 'Rudern an der Maschine',          group: 'Rücken',     type: 'weight' },
+  { id: 'rudern-lh',     name: 'Rudern vorgebeugt (Langhantel)',  group: 'Rücken',     type: 'weight', plates: 'bar' },
+  { id: 'rudern-kh',     name: 'Kurzhantelrudern (einarmig)',     group: 'Rücken',     type: 'weight' },
+  { id: 't-bar',         name: 'T-Bar-Rudern',                    group: 'Rücken',     type: 'weight' },
+  { id: 'kreuzheben',    name: 'Kreuzheben',                      group: 'Rücken',     type: 'weight' },
+  { id: 'rueckenstr',    name: 'Rückenstrecker',                  group: 'Rücken',     type: 'bodyweight' },
+  // Schultern
+  { id: 'schulter',      name: 'Schulterdrücken (Kurzhantel)',    group: 'Schultern',  type: 'weight' },
+  { id: 'schulter-lh',   name: 'Schulterdrücken (Langhantel)',    group: 'Schultern',  type: 'weight', plates: 'bar' },
+  { id: 'schulter-ma',   name: 'Schulterdrücken (Maschine)',      group: 'Schultern',  type: 'weight' },
+  { id: 'seitheben',     name: 'Seitheben (Kurzhantel)',          group: 'Schultern',  type: 'weight' },
+  { id: 'face-pulls',    name: 'Face Pulls',                      group: 'Schultern',  type: 'weight' },
+  { id: 'rev-fly',       name: 'Reverse Butterfly (Maschine)',    group: 'Schultern',  type: 'weight' },
+  // Arme
+  { id: 'bizeps',        name: 'Bizepscurls (Kurzhantel)',        group: 'Arme',       type: 'weight' },
+  { id: 'bizeps-sz',     name: 'Bizepscurls (SZ-Stange)',         group: 'Arme',       type: 'weight' },
+  { id: 'hammercurls',   name: 'Hammercurls',                     group: 'Arme',       type: 'weight' },
+  { id: 'trizeps-kabel', name: 'Trizepsdrücken am Kabelzug',      group: 'Arme',       type: 'weight' },
+  { id: 'french-press',  name: 'French Press (SZ-Stange)',        group: 'Arme',       type: 'weight' },
+  // Beine
+  { id: 'kniebeuge',     name: 'Kniebeuge (Langhantel)',          group: 'Beine',      type: 'weight' },
+  { id: 'beinpresse',    name: 'Beinpresse',                      group: 'Beine',      type: 'weight' },
+  { id: 'beinstrecker',  name: 'Beinstrecker (Maschine)',         group: 'Beine',      type: 'weight' },
+  { id: 'beinbeuger',    name: 'Beinbeuger (Maschine)',           group: 'Beine',      type: 'weight' },
+  { id: 'rdl',           name: 'Rumänisches Kreuzheben',          group: 'Beine',      type: 'weight' },
+  { id: 'ausfall',       name: 'Ausfallschritte (Kurzhantel)',    group: 'Beine',      type: 'weight' },
+  { id: 'hip-thrust',    name: 'Hip Thrust (Langhantel)',         group: 'Beine',      type: 'weight', plates: 'bar' },
+  { id: 'waden',         name: 'Wadenheben (Maschine)',           group: 'Beine',      type: 'weight' },
+  { id: 'adduktoren',    name: 'Adduktoren (Maschine)',           group: 'Beine',      type: 'weight' },
+  { id: 'abduktoren',    name: 'Abduktoren (Maschine)',           group: 'Beine',      type: 'weight' },
+  // Rumpf
+  { id: 'bauch',         name: 'Bauchmaschine',                   group: 'Rumpf',      type: 'weight' },
+  { id: 'crunches',      name: 'Crunches',                        group: 'Rumpf',      type: 'bodyweight' },
+  { id: 'beinheben',     name: 'Beinheben (hängend)',             group: 'Rumpf',      type: 'bodyweight' },
+  { id: 'plank',         name: 'Plank',                           group: 'Rumpf',      type: 'time' },
+  // Griffkraft
+  { id: 'deadhang',      name: 'Deadhang',                        group: 'Griffkraft', type: 'time' },
 ];
 
 /* Muskelgruppe nach dem Namen, für importierte Übungen ohne Gruppe. Die
@@ -73,7 +118,7 @@ const GROUP_RULES = [
   ['Griffkraft', /dead ?hang|griffkraft|gripper|farmer|unterarm|wrist/],
   ['Rumpf', /bauch|crunch|sit-?ups?|plank|beinheben|leg raise|russian twist|rumpf|\bcore\b|\bab[- ]?(roller|wheel)|\babs\b/],
   ['Beine', /bein|squat|kniebeuge|\bleg\b|\blegs\b|wade|calf|ausfallschritt|lunge|hip ?thrust|glute|adduk|abduk|rumänisch|romanian|\brdl\b/],
-  ['Arme', /bizeps|biceps|trizeps|triceps|curl|skull|push ?down|\barme?\b/],
+  ['Arme', /bizeps|biceps|trizeps|triceps|curl|skull|french ?press|stirndrück|push ?down|\barme?\b/],
   ['Schultern', /schulter|shoulder|seitheben|frontheben|lateral raise|overhead|military|über ?kopf|arnold|face ?pull|shrug|upright|aufrechtes rudern|reverse (butterfl|fl)|butterfly reverse/],
   ['Rücken', /(^|[^d])rücken|lat ?zug|lat ?pull|pull ?down|\brows?\b|ruder|klimmz|pull-?ups?|chin-?ups?|t-?bar|kreuzheben|deadlift|hyperext|pull-?over|ziehübung/],
   ['Brust', /brust|bankdr|schrägbank|flachbank|bench|butterfly|\bfl(y|ys|ies|yes?)\b|chest|\bdips?\b|liegest|push-?ups?|cross ?over/],
@@ -133,7 +178,7 @@ function blank() {
     v: 1,
     exercises: SEED.map((e) => ({                 // {id, name, group, type, archived, plates}
       id: e.id, name: e.name, group: e.group, type: e.type, archived: false,
-      plates: platesDefault(e.name),
+      plates: PLATES.indexOf(e.plates) >= 0 ? e.plates : platesDefault(e.name),
     })),
     sessions: [],        // {id, date (ISO), end (ISO|null), note, extras[], items[{exerciseId, sets[]}]}
     bodyWeights: [],     // Körpergewicht: {date (ISO), kg}, höchstens ein Eintrag je Tag, neueste zuerst

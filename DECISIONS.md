@@ -30,6 +30,8 @@
 - **2.1.0 (24.11.2026): Verlauf und Übungen auf einem Bildschirm.** Monatsansicht statt „Sätze je Woche" und der Kennwerte der letzten 30 Tage; die Trainings stehen auf der Unterseite Einheiten, das Körpergewicht bleibt im Verlauf. Übungen als Kacheln je Muskelgruppe statt als lange Liste: 25 und mehr Zeilen passen auf keinen Bildschirm, Kacheln immer. Heute bleibt unverändert.
 - **Muskelgruppe einmalig nach dem Namen (2.1.0).** Importierte Übungen hatten keine Gruppe und stünden alle unter „Ohne Gruppe". `normalize()` füllt nur leere Gruppen und nur einmal (`groupsGuessed` in den Daten): Wer eine Gruppe bewusst leert, bekommt sie nicht wieder. Vorhandene Gruppennamen haben Vorrang („Bauch" statt „Rumpf"). Alte Trainings, die später dazukommen, laufen durch dieselben Regeln.
 
+- **2.2.0 (13.12.2026): Startliste mit 43 Standardübungen für Freunde.** Die alte Startliste waren die eigenen Notiz-Namen („Bizeps", „Schulter", „Bauch") und taugt für andere nicht. Neu: übliche Übungen eines Studios in den sieben Gruppen von `groupGuess` (Brust, Rücken, Schultern, Arme, Beine, Rumpf, Griffkraft), Name mit Gerät in Klammern, wo es mehrere Varianten gibt. Bewusst nicht mehr als 43: Jede weitere Übung verlängert die Übungswahl im Training; Seltenes legt man selbst an. Gilt nur für eine neue Installation (`blank()`): Vorhandene Daten und Backups bringen ihre Liste mit, `normalize()` füllt nichts auf, auch keine bewusst geleerte Liste. Die zehn ids der alten Startliste bleiben auf der passenden neuen Übung (z. B. `bank-frei` → Bankdrücken (Langhantel)), damit Testdaten und alte Backups dieselbe Übung treffen. „French Press" und „Stirndrücken" zählen jetzt in `groupGuess` zu Arme.
+
 ## Abweichungen vom Skill
 1. **Einstellungen als vierter Tab statt als Sheet.** Das Briefing nennt sie als eigene Ansicht, und Pausenzeit, Übungsverwaltung, Backup und Theme sind zusammen zu viel für ein Sheet. `--tabs` steht deshalb auf 4.
 2. **Zahlenfelder sind `type="text"` mit `inputmode="decimal"`** statt `type="number"` mit `step="any"`. Android verwirft bei `type="number"` das deutsche Komma, der Wert kommt leer an. `num()` parst Komma und Punkt gleich, die Tastatur bleibt die Zifferntastatur.
@@ -57,6 +59,7 @@ Nur am Handy prüfbar:
 - [ ] 2.1.0: Verlauf und Übungen passen auf das eigene Handy; Suche in Übungen bei offener Tastatur (Treffer enden über der Tastatur)
 - [ ] 2.1.0: automatisch zugeordnete Muskelgruppen stimmen (sonst in Übung bearbeiten ändern)
 - [ ] 2.0.0: Scheiben-Vorgaben passen zu den eigenen Übungen (sonst in Übung bearbeiten umstellen)
+- [ ] 2.2.0: Auf einem Handy ohne Daten (Freund) erscheinen die 43 Übungen; auf dem eigenen Handy bleibt die eigene Liste unverändert
 
 Sonstiges: nichts offen. Geprüft und in Ordnung: Pausenleiste und untere Leiste sitzen
 in 375 px exakt aneinander statt übereinander (Pausenleiste 576–636, Tableiste 636–700),

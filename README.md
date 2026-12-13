@@ -22,7 +22,7 @@ Unter jedem Diagramm steht ein Satz zur Einordnung: Mittel im Zeitraum gegen den
 
 **Einstellungen** — Pausenzeit, Schrittweite fürs Gewicht, Übungen verwalten (anlegen, umbenennen, archivieren, löschen), hell/dunkel, Benachrichtigung erlauben, Backup, alte Trainings hinzufügen, Installieren, Version.
 
-Als Startliste sind die bisher genutzten Übungen angelegt: Bizeps, Bankdrücken frei und geführt, Cross Butterfly (Kabelturm), Butterfly, Schulter, Bauch, Klimmzüge, ISO Lateral Row, Deadhang.
+Beim ersten Start sind 43 übliche Studio-Übungen angelegt, nach Muskelgruppe geordnet: Brust (z. B. Bankdrücken, Butterfly, Dips), Rücken (Klimmzüge, Latzug, Rudern, Kreuzheben), Schultern, Arme, Beine (Kniebeuge, Beinpresse, Beinstrecker und -beuger), Rumpf und Griffkraft. Man wählt sie im Training nur aus. Eigene Übungen kommen über „Neue Übung" dazu, nicht genutzte lassen sich archivieren oder löschen. Wer schon Daten hat, behält seine eigene Liste; die Startliste gilt nur für eine neue Installation.
 
 ## Installieren
 

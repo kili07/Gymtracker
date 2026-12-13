@@ -45,6 +45,7 @@ Gelöscht, weil ohne Kennzahlen-Dashboard unbenutzt: Hero, Gauge, Metrik-Karte (
 | Unterseite Einheiten: Trainings nach Kalenderwochen (Diese Woche, Letzte Woche, KW n), je Training Muskelgruppen statt Übungsnamen | `renderEinheiten()`, `sessionWeeks()`, `sessionRow()`, `sessionGroups()`, `isoWeek()` in `app.js` |
 | Kacheln je Muskelgruppe, Unterseite der Gruppe; bis 6 Kacheln dreizeilig, bis 10 zweizeilig, darüber drei Spalten | `groupTiles()`, `renderGruppe()` in `app.js`, `.tile` in `style.css` |
 | Muskelgruppe nach dem Namen (einmalig, Merker `groupsGuessed`) | `Core.groupGuess()`, `normalize()` in `core.js` |
+| Startliste: 43 Standardübungen nur für neue Installationen, Gruppe muss zu `groupGuess` passen | `SEED`, `blank()` in `core.js` |
 | Unterseiten und ihr Rückweg | `TAB_OF`, `parentView()` in `app.js` |
 | Suchtreffer der Übungen als eine Karte mit Gruppen-Zwischenzeilen | `exListHtml()` in `app.js`, `.row-h`/`.exlist` in `style.css` |
 | Übungsseite: ein Diagramm mit Kennzahl-Umschalter, Ablesezeile zeigt zuerst den letzten Wert | `chartBlock()`, `METRICS` in `app.js` |
