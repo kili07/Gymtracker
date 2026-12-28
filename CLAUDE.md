@@ -34,6 +34,7 @@ Gelöscht, weil ohne Kennzahlen-Dashboard unbenutzt: Hero, Gauge, Metrik-Karte (
 |---|---|
 | Pausenleiste (fest über der Tableiste, Restzeit, ±15 s, Überspringen) | `renderRest()` in `app.js`, `.restbar` in `style.css` |
 | Übungsblock im laufenden Training mit Satzliste | `exBlock()` und `setText()` in `app.js`, `.exblock`/`.setlist`/`.setrow` in `style.css` |
+| Letztes Mal und Bestwert vor dem laufenden Training, im Übungsblock und im Satz-Formular | `recall()` in `app.js`, `.recall` in `style.css` |
 | Stepper (Zahl mit −/+ und freiem Feld) | `stepper()` in `app.js`, `.step` in `style.css` |
 | Übungszeile mit letztem Satz und Sparkline | `exRow()` in `app.js`, nutzt `.row` |
 | Kopf auf Heute: Woche und Zahl der Trainings groß, Tagesleiste Mo bis So als Balken, Wochen am Stück | `weekCard()` in `app.js`, `.wk-hero`/`.weekstrip`/`.wd` in `style.css` |

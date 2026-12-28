@@ -25,7 +25,7 @@
 const KEY = 'gym.v1';
 /* Bei jeder Änderung hochzählen: wird in den Einstellungen angezeigt, damit
    sich auf dem Handy prüfen lässt, welche Fassung wirklich läuft. */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 
 const THEME_KEY = 'gym.theme';
 const NOTIFY_KEY = 'gym.notify';      // Berechtigung schon einmal erfragt? Gerätesache, nicht im Backup
@@ -497,6 +497,27 @@ function liveSession(se) {
     <button class="btn btn-block" data-act="addex">${ICON.plus}Übung hinzufügen</button>`;
 }
 
+/** Zum Nachschauen beim Training: die Sätze vom letzten Mal und der beste
+    Satz (schwerstes Gewicht, bei Gleichstand die meisten Wdh). Die laufende
+    Einheit zählt nicht mit, sonst zeigte die Zeile nur den eben geloggten Satz
+    statt der Marke, die es zu schlagen gilt. */
+function recall(se, exId, type) {
+  const before = db.sessions
+    .filter((s) => s.id !== se.id && Date.parse(s.date) <= Date.parse(se.date))
+    .map((s) => ({ date: s.date, it: s.items.find((x) => x.exerciseId === exId) }))
+    .filter((x) => x.it && x.it.sets.length);
+  if (!before.length) return '';
+  const last = before[0];   // db.sessions ist absteigend sortiert
+  const best = topSet([].concat(...before.map((x) => x.it.sets)), type);
+  const bestDate = best && before.find((x) => x.it.sets.includes(best)).date;
+  const row = (label, date, value) => `<div><dt>${label}<span>${esc(dfShort.format(new Date(date)))}</span></dt>
+      <dd class="num">${value.split('  ·  ').map((v) => `<span>${esc(v)}</span>`).join(' · ')}</dd></div>`;
+  return `<dl class="recall">
+    ${row('Letztes Mal', last.date, setsCompact(last.it.sets, type))}
+    ${best ? row(type === 'weight' ? 'Bestgewicht' : 'Bestwert', bestDate, setText(best, type)) : ''}
+  </dl>`;
+}
+
 /** Ein Block je Übung im laufenden Training: Kopf, gelogte Sätze, Knopf. */
 function exBlock(se, it) {
   const ex = exById(it.exerciseId);
@@ -510,6 +531,7 @@ function exBlock(se, it) {
       <span class="grow"><span class="t">${esc(ex ? ex.name : 'Gelöschte Übung')}</span>
       <span class="sub">${esc(ex && ex.group ? ex.group : TYPE_LABEL[type])}</span></span>${ICON.chev}
     </button>
+    ${recall(se, it.exerciseId, type)}
     ${sets ? `<div class="setlist">${sets}</div>` : ''}
     <button class="btn btn-primary btn-block" data-act="logset" data-ex="${esc(it.exerciseId)}">${ICON.plus}Satz loggen</button>
   </div>`;
@@ -746,6 +768,7 @@ function openSetSheet(sid, exId, idx, back) {
   }
   openSheet(isNew ? 'Satz loggen' : `Satz ${idx + 1} ändern`, `
     <div class="lbl">${esc(ex.name)}${ex.group ? ' · ' + esc(ex.group) : ''}</div>
+    ${se.id === db.active ? recall(se, exId, ex.type) : ''}
     ${done ? `<div class="setpills">${done}</div>` : ''}
     ${form}
     ${isNew ? `<p class="note">Nach dem Speichern läuft die Pause von ${esc(Core.clock(db.settings.restSeconds))}.</p>` : ''}
