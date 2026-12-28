@@ -25,7 +25,7 @@
 const KEY = 'gym.v1';
 /* Bei jeder Änderung hochzählen: wird in den Einstellungen angezeigt, damit
    sich auf dem Handy prüfen lässt, welche Fassung wirklich läuft. */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 
 const THEME_KEY = 'gym.theme';
 const NOTIFY_KEY = 'gym.notify';      // Berechtigung schon einmal erfragt? Gerätesache, nicht im Backup
@@ -497,8 +497,8 @@ function liveSession(se) {
     <button class="btn btn-block" data-act="addex">${ICON.plus}Übung hinzufügen</button>`;
 }
 
-/** Zum Nachschauen beim Training: die Sätze vom letzten Mal und der beste
-    Satz (schwerstes Gewicht, bei Gleichstand die meisten Wdh). Die laufende
+/** Zum Nachschauen beim Training: der beste Satz vom letzten Mal und der beste
+    überhaupt (schwerstes Gewicht, bei Gleichstand die meisten Wdh). Die laufende
     Einheit zählt nicht mit, sonst zeigte die Zeile nur den eben geloggten Satz
     statt der Marke, die es zu schlagen gilt. */
 function recall(se, exId, type) {
@@ -509,11 +509,12 @@ function recall(se, exId, type) {
   if (!before.length) return '';
   const last = before[0];   // db.sessions ist absteigend sortiert
   const best = topSet([].concat(...before.map((x) => x.it.sets)), type);
+  const lastTop = topSet(last.it.sets, type);
   const bestDate = best && before.find((x) => x.it.sets.includes(best)).date;
   const row = (label, date, value) => `<div><dt>${label}<span>${esc(dfShort.format(new Date(date)))}</span></dt>
-      <dd class="num">${value.split('  ·  ').map((v) => `<span>${esc(v)}</span>`).join(' · ')}</dd></div>`;
+      <dd class="num">${esc(value)}</dd></div>`;
   return `<dl class="recall">
-    ${row('Letztes Mal', last.date, setsCompact(last.it.sets, type))}
+    ${lastTop ? row('Letztes Mal', last.date, setText(lastTop, type)) : ''}
     ${best ? row(type === 'weight' ? 'Bestgewicht' : 'Bestwert', bestDate, setText(best, type)) : ''}
   </dl>`;
 }
