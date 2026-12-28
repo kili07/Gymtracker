@@ -297,6 +297,7 @@ button.lt-row:active{background:var(--surface)}
 .lt-name .tag{margin-left:6px; vertical-align:1px; background:var(--accent-fill); color:var(--on-accent-fill)}
 .lt-val{font-size:var(--fs-set); line-height:1; white-space:nowrap}
 .lt-val small{font-size:16px; color:var(--text-2)}
+.sx-top{display:block; margin:var(--s-half) 0}
 .lt-end{flex:none; display:flex; align-items:center}
 .lt-end .pill{height:28px}
 .lt-end .pill.st-good{background:var(--accent-fill); color:var(--on-accent-fill)}
@@ -504,6 +505,31 @@ body.fit .view::-webkit-scrollbar{display:none}
 .cd.today.on{box-shadow:inset 0 0 0 2px var(--accent-fill), inset 0 0 0 4px var(--on-accent-fill)}
 .cd small{position:absolute; right:4px; bottom:3px; font:600 11px/1 var(--font-ui)}
 .cal-more{flex:none; margin:var(--s1) 0}
+/* Farbpunkte der Muskelgruppen auf dunklem Streifen */
+.mg-dots{display:flex; justify-content:center; gap:1px; padding:2px; background:var(--mg-bg); border-radius:var(--r-tag)}
+.mg-dots i{flex:0 1 6px; width:6px; height:6px; border-radius:50%}
+.cd.on:has(.mg-dots){padding-bottom:9px}
+.cd .mg-dots{position:absolute; bottom:4px; left:50%; transform:translateX(-50%); max-width:calc(100% - 4px)}
+.cd .mg-dots i{width:5px; height:5px; flex-basis:5px}
+.cd:has(.mg-dots) small{top:4px; right:3px; bottom:auto}
+.cd.on:has(small){padding-right:13px}
+@media(max-height:680px){ .cd.on:has(.mg-dots){font-size:18px; padding-bottom:11px} }
+.mg-brust{background:var(--mg-brust)}
+.mg-ruecken{background:var(--mg-ruecken)}
+.mg-schultern{background:var(--mg-schultern)}
+.mg-arme{background:var(--mg-arme)}
+.mg-beine{background:var(--mg-beine)}
+.mg-rumpf{background:var(--mg-rumpf)}
+.mg-griff{background:var(--mg-griff)}
+.mg-rest{background:var(--mg-rest)}
+/* Zuletzt trainiert: Tage seit dem letzten Training je Muskelgruppe */
+.ages{flex:none; margin-bottom:var(--s1)}
+.ages-grid{list-style:none; margin:var(--s-half) 0 0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--s-half) var(--s1)}
+.ages-grid li{min-width:0; display:flex; align-items:flex-start; gap:5px}
+.ages-grid .mg-dots{flex:none; margin-top:4px}
+.ages-t{min-width:0; display:flex; flex-direction:column; font-size:13px; line-height:18px; color:var(--muted)}
+.ages-t span,.ages-t b{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ages-t b{color:var(--text); font-weight:600}
 /* Niedrige Bildschirme: ein Monat mit sechs Wochen soll trotzdem ganz hineinpassen */
 @media(max-height:680px){
   .cal{--cal-row:clamp(32px, calc((100dvh - var(--rest-now, 0px)) * .058), 44px)}

@@ -138,6 +138,17 @@ function groupGuess(name, have) {
   return (have || []).find((g) => GROUP_ALIAS[rule[0]].indexOf(g.toLowerCase()) >= 0) || rule[0];
 }
 
+/** Farbplatz einer Muskelgruppe (--mg-… in tokens.css), auch bei eigenem Namen
+    wie „Bauch" oder „Bizeps". Unbekannte Gruppen teilen sich 'rest'. Die
+    Reihenfolge ist zugleich die der Punkte im Kalender. */
+const GROUP_KEYS = { Brust: 'brust', 'Rücken': 'ruecken', Schultern: 'schultern', Arme: 'arme', Beine: 'beine', Rumpf: 'rumpf', Griffkraft: 'griff' };
+const GROUP_ORDER = Object.values(GROUP_KEYS).concat('rest');
+function groupKey(name) {
+  const n = String(name || '').trim().toLowerCase();
+  const hit = Object.keys(GROUP_ALIAS).find((g) => GROUP_ALIAS[g].indexOf(n) >= 0) || groupGuess(n);
+  return GROUP_KEYS[hit] || 'rest';
+}
+
 /* ── 2. Helfer ──────────────────────────────────────────────── */
 const fin = (v) => typeof v === 'number' && isFinite(v);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -577,7 +588,7 @@ const typeMap = (exercises) => {
 };
 
 return {
-  TYPES, SEED, PLATES, BAR_KG, platesDefault, platesFor, groupGuess, blank, normalize, cleanSet, planMerge, dayKey,
+  TYPES, SEED, PLATES, BAR_KG, platesDefault, platesFor, groupGuess, groupKey, GROUP_ORDER, blank, normalize, cleanSet, planMerge, dayKey,
   cleanBodyWeights, bodyWeightOn, setBodyWeight, clock, epley, posOrNull,
   setVolume, sessionStats, lastSet, exercisePoints, bests,
   inRange, trend, weekStart, weekBuckets, monthDays, typeMap,

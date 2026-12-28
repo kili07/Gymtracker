@@ -68,6 +68,12 @@
 
   /* Pausentimer-Leiste über der unteren Leiste (nur während einer Pause) */
   --rest-h:64px;
+
+  /* Muskelgruppen: Punkte im Kalender und in „Zuletzt trainiert", immer auf
+     --mg-bg, deshalb in beiden Themes gleich. Mit tools/farben.js geprüft. */
+  --mg-bg:#1D1C1A;
+  --mg-brust:#F0604D; --mg-ruecken:#4C8DF0; --mg-schultern:#F7DC5A; --mg-arme:#E59CFF;
+  --mg-beine:#2FA866; --mg-rumpf:#FFFFFF; --mg-griff:#45D6D6; --mg-rest:#8E8981;
 }
 
 /* ── 3. Dunkel (Standard) ───────────────────────────────────── */

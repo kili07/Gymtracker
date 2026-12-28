@@ -42,6 +42,8 @@ Gelöscht, weil ohne Kennzahlen-Dashboard unbenutzt: Hero, Gauge, Metrik-Karte (
 | Scheiben je Seite (gierig 25/20/15/10/5/2,5/1,25 kg), Einstellung je Übung `plates` (`''`, `bar`, `load`) | `Core.platesFor()`, `Core.platesDefault()`, Segment in `newExercise()`/`editExercise()` |
 | Übersichten ohne Scrollen (Verlauf, Übungen): `body.fit` füllt den Platz zwischen Kopf- und unterer Leiste; reicht er nicht, scrollt die Ansicht in sich | `render()` in `app.js`, `body.fit` in `style.css` |
 | Monatsansicht im Verlauf, Trainingstage gefüllt, Zeilenhöhe nach Bildschirmhöhe (`--cal-row`) | `monthCard()`, `openDay()` in `app.js`, `Core.monthDays()`, `.cal`/`.cd` in `style.css` |
+| Farbpunkte der Muskelgruppen im Kalender, immer auf dunklem Streifen `--mg-bg`; Farben `--mg-*` | `groupDots()`, `sessionKeys()` in `app.js`, `Core.groupKey()`, `.mg-*` in `style.css` |
+| Zuletzt trainiert: Tage je Muskelgruppe, am längsten her zuerst, zugleich Legende der Punkte | `groupAges()` in `app.js`, `.ages` in `style.css` |
 | Körpergewicht im Verlauf: Diagramm füllt die Resthöhe, deshalb nach dem Rendern gemessen und gezeichnet | `bodyWeightCard()`, `drawBodyWeight()` in `app.js`, `.bw` in `style.css` |
 | Unterseite Einheiten: Trainings nach Kalenderwochen (Diese Woche, Letzte Woche, KW n), je Training Muskelgruppen statt Übungsnamen | `renderEinheiten()`, `sessionWeeks()`, `sessionRow()`, `sessionGroups()`, `isoWeek()` in `app.js` |
 | Kacheln je Muskelgruppe, Unterseite der Gruppe; bis 6 Kacheln dreizeilig, bis 10 zweizeilig, darüber drei Spalten | `groupTiles()`, `renderGruppe()` in `app.js`, `.tile` in `style.css` |

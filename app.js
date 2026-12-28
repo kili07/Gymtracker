@@ -25,7 +25,7 @@
 const KEY = 'gym.v1';
 /* Bei jeder Änderung hochzählen: wird in den Einstellungen angezeigt, damit
    sich auf dem Handy prüfen lässt, welche Fassung wirklich läuft. */
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.4.0';
 
 const THEME_KEY = 'gym.theme';
 const NOTIFY_KEY = 'gym.notify';      // Berechtigung schon einmal erfragt? Gerätesache, nicht im Backup
@@ -983,7 +983,40 @@ function renderVerlauf() {
   $('#topSub').textContent = '';      // die Zahl der Trainings steht am Monat
   el.innerHTML = `${monthCard()}
     <button class="btn btn-block cal-more" data-act="units">${ICON.list}Einheiten ansehen</button>
+    ${groupAges()}
     ${bodyWeightCard()}`;
+}
+
+/** Farbpunkte der Muskelgruppen, jede Farbe einmal, in fester Reihenfolge.
+    Liegen auf einem dunklen Streifen, damit sie auf Gelb und im hellen Theme
+    lesbar bleiben. Nur Zierde: der Text steht im aria-label bzw. daneben. */
+function groupDots(keys) {
+  const list = Core.GROUP_ORDER.filter((k) => keys.indexOf(k) >= 0);
+  return list.length ? `<span class="mg-dots" aria-hidden="true">${list.map((k) => `<i class="mg-${k}"></i>`).join('')}</span>` : '';
+}
+
+/** Farbplätze aller Übungen eines Trainings. */
+const sessionKeys = (se) => se.items.map((it) => exById(it.exerciseId)).filter(Boolean).map((ex) => Core.groupKey(ex.group));
+
+/** Zuletzt trainiert: je Muskelgruppe, wie viele Tage her. Am längsten her
+    zuerst, noch nie Trainiertes am Ende. Zugleich Legende der Farbpunkte. */
+function groupAges() {
+  const when = lastTrained();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const map = new Map();
+  db.exercises.forEach((e) => {
+    const iso = when.get(e.id);
+    if (e.archived && !iso) return;
+    const g = e.group || NO_GROUP;
+    const t = iso ? new Date(iso).setHours(0, 0, 0, 0) : null;
+    if (!map.has(g) || (t != null && (map.get(g) == null || t > map.get(g)))) map.set(g, t);
+  });
+  const list = Array.from(map, ([g, t]) => ({ g, d: t == null ? null : Math.max(0, Math.round((today - t) / 86400000)) }))
+    .sort((a, b) => (a.d == null) - (b.d == null) || b.d - a.d || collator.compare(a.g, b.g));
+  if (!list.length) return '';
+  const txt = (d) => (d == null ? 'noch nie' : d === 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${nf0.format(d)} T.`);
+  return `<div class="ages"><div class="lbl">Zuletzt trainiert</div>
+    <ul class="ages-grid">${list.map((x) => `<li>${groupDots([Core.groupKey(x.g)])}<span class="ages-t"><span>${esc(x.g)}</span><b>${esc(txt(x.d))}</b></span></li>`).join('')}</ul></div>`;
 }
 
 /** Monate, zwischen denen sich blättern lässt: vom ersten Training bis heute
@@ -1016,7 +1049,7 @@ function monthCard() {
     const n = d.sessions.length;
     const what = d.sessions.map(sessionGroups).flat().filter((g, k, a) => a.indexOf(g) === k).join(', ');
     return `<button class="${cls}"${col} data-act="day" data-t="${d.t}"${d.t === today.getTime() ? ' aria-current="date"' : ''}
-      aria-label="${esc(dfDayLong.format(new Date(d.t)))}: ${esc(plural(n, 'Training', 'Trainings'))}${what ? ', ' + esc(what) : ''}">${d.day}${n > 1 ? `<small>${n}×</small>` : ''}</button>`;
+      aria-label="${esc(dfDayLong.format(new Date(d.t)))}: ${esc(plural(n, 'Training', 'Trainings'))}${what ? ', ' + esc(what) : ''}">${d.day}${n > 1 ? `<small>${n}×</small>` : ''}${groupDots(d.sessions.map(sessionKeys).flat())}</button>`;
   }).join('');
   return `<div class="cal">
     <div class="cal-head">
@@ -1231,8 +1264,10 @@ function openSessionSheet(id, back) {
   const blocks = se.items.map((it) => {
     const ex = exById(it.exerciseId);
     const type = ex ? ex.type : 'weight';
+    const top = topSet(it.sets, type);
     return `<button class="row row-wrap" data-sx="${esc(it.exerciseId)}">
       <span class="grow"><span class="t">${esc(ex ? ex.name : 'Gelöschte Übung')}</span>
+      ${top ? `<span class="num lt-val sx-top">${setBig(top, type)}</span>` : ''}
       <span class="sub">${esc(it.sets.map((s) => setText(s, type)).join('  ·  ')) || 'kein Satz'}</span></span>${ICON.pencil}
     </button>`;
   }).join('');
@@ -1244,7 +1279,7 @@ function openSessionSheet(id, back) {
     </div>
     ${se.extras.length ? `<div class="chips chips-sheet">${se.extras.map((v) => `<span class="chip on">${esc(extraLabel(v))}</span>`).join('')}</div>` : ''}
     ${se.note ? `<p class="dlg-t">${esc(se.note)}</p>` : ''}
-    <div class="lbl">Übungen</div>
+    <div class="lbl">Übungen, bester Satz groß</div>
     ${blocks ? `<div class="rows">${blocks}</div>` : '<p class="dlg-t">Keine Übung erfasst.</p>'}
     <button class="btn btn-block" id="se_add">${ICON.plus}Übung nachtragen</button>
     <button class="btn btn-block" id="se_note">${ICON.note}Notiz und Extras</button>
